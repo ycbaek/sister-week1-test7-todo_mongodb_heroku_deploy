@@ -68,16 +68,24 @@ server.on("error", (error) => {
   process.exit(1);
 });
 
-try {
-  await mongoose.connect(MONGODB_URI, {
-    family: 4,
-    serverSelectionTimeoutMS: 10000,
-  });
-  await Todo.createCollection();
-  databaseError = "";
-  console.log("mongodb connection success");
-} catch (error) {
-  databaseError = databaseMessage(error);
-  console.error("MongoDB connection failed");
-  console.error(error);
+async function connectDatabase() {
+  try {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+    await mongoose.connect(MONGODB_URI, {
+      family: 4,
+      serverSelectionTimeoutMS: 10000,
+    });
+    await Todo.createCollection();
+    databaseError = "";
+    console.log("mongodb connection success");
+  } catch (error) {
+    databaseError = databaseMessage(error);
+    console.error("MongoDB connection failed");
+    console.error(error);
+    setTimeout(connectDatabase, 15000);
+  }
 }
+
+await connectDatabase();
