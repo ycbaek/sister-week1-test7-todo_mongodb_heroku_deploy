@@ -1,3 +1,9 @@
+const API_URL = "https://todo-mongodb-heroku-deploy-6c2aec743af7.herokuapp.com/todos";
+
+const todosLink = document.querySelector("#todos-link");
+todosLink.href = API_URL;
+todosLink.textContent = API_URL;
+
 const addForm = document.querySelector("#add-form");
 const newTodo = document.querySelector("#new-todo");
 const list = document.querySelector("#list");
@@ -17,7 +23,7 @@ function showError(message) {
 async function request(path, options = {}) {
   let response;
   try {
-    response = await fetch(`/todos${path}`, {
+    response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",

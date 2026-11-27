@@ -47,6 +47,17 @@ h1 {
   line-height: 0.9;
 }
 
+.api-link {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.api-link a {
+  color: var(--accent);
+  font-family: system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+
 .summary,
 .empty {
   margin: 0;
