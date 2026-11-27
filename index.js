@@ -1,9 +1,16 @@
+import dns from "node:dns";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import mongoose from "mongoose";
 import Todo from "./models/Todo.js";
 import todoRouter from "./routes/todos.js";
+
+// Heroku's resolver often refuses mongodb+srv lookups and prefers IPv6.
+if (process.env.PORT) {
+  dns.setDefaultResultOrder("ipv4first");
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+}
 
 try {
   process.loadEnvFile();
@@ -39,7 +46,10 @@ app.use("/todos", todoRouter);
 app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "public")));
 
 try {
-  await mongoose.connect(MONGODB_URI);
+  await mongoose.connect(MONGODB_URI, {
+    family: 4,
+    serverSelectionTimeoutMS: 10000,
+  });
   await Todo.createCollection();
   console.log("mongodb connection success");
 
