@@ -25,10 +25,15 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const HOST = process.env.PORT ? "0.0.0.0" : "127.0.0.1";
 const MONGODB_URI = process.env.MONGODB_URI;
+let databaseError = "";
 
 if (!MONGODB_URI) {
   console.error("MONGODB_URI is not set");
   process.exit(1);
+}
+
+function databaseMessage(error) {
+  return String(error?.message || error).replaceAll(MONGODB_URI, "[mongodb-uri]");
 }
 
 app.use(express.json());
@@ -42,8 +47,26 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.use("/todos", (req, res, next) => {
+  if (mongoose.connection.readyState === 1) {
+    next();
+    return;
+  }
+  res.status(503).json({
+    error: databaseError || "Connecting to the database",
+  });
+});
 app.use("/todos", todoRouter);
 app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "public")));
+
+const server = app.listen(PORT, HOST, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+server.on("error", (error) => {
+  console.error(error);
+  process.exit(1);
+});
 
 try {
   await mongoose.connect(MONGODB_URI, {
@@ -51,18 +74,10 @@ try {
     serverSelectionTimeoutMS: 10000,
   });
   await Todo.createCollection();
+  databaseError = "";
   console.log("mongodb connection success");
-
-  const server = app.listen(PORT, HOST, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
-
-  server.on("error", (error) => {
-    console.error(error);
-    process.exit(1);
-  });
 } catch (error) {
+  databaseError = databaseMessage(error);
   console.error("MongoDB connection failed");
   console.error(error);
-  process.exit(1);
 }
