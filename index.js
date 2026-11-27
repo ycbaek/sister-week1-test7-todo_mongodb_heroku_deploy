@@ -1,0 +1,58 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import mongoose from "mongoose";
+import Todo from "./models/Todo.js";
+import todoRouter from "./routes/todos.js";
+
+try {
+  process.loadEnvFile();
+} catch (error) {
+  if (error.code !== "ENOENT") {
+    throw error;
+  }
+}
+
+const app = express();
+// Heroku sets PORT and reaches the app from outside the dyno.
+const PORT = process.env.PORT || 5000;
+const HOST = process.env.PORT ? "0.0.0.0" : "127.0.0.1";
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+  console.error("MONGODB_URI is not set");
+  process.exit(1);
+}
+
+app.use(express.json());
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") {
+    res.sendStatus(204);
+    return;
+  }
+  next();
+});
+app.use("/todos", todoRouter);
+app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "public")));
+
+try {
+  await mongoose.connect(MONGODB_URI);
+  await Todo.createCollection();
+  console.log("mongodb connection success");
+
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+
+  server.on("error", (error) => {
+    console.error(error);
+    process.exit(1);
+  });
+} catch (error) {
+  console.error("MongoDB connection failed");
+  console.error(error);
+  process.exit(1);
+}

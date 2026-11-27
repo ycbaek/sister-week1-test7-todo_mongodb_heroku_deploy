@@ -1,0 +1,4 @@
+{
+  "js/ts.implicitProjectConfig.module": "NodeNext",
+  "js/ts.implicitProjectConfig.target": "ES2022"
+}

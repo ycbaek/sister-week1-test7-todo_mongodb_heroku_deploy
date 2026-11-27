@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>To-do</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <p class="eyebrow">Today</p>
+        <h1>To-do</h1>
+        <p id="summary" class="summary" aria-live="polite">Loading tasks…</p>
+        <p id="status" class="status" role="alert" hidden></p>
+      </header>
+
+      <form id="add-form" class="add-form">
+        <label class="sr-only" for="new-todo">New task</label>
+        <input
+          id="new-todo"
+          name="text"
+          type="text"
+          placeholder="What needs doing?"
+          maxlength="200"
+          autocomplete="off"
+          required
+        />
+        <button type="submit">Add</button>
+      </form>
+
+      <p id="empty" class="empty" hidden>Add a task above to start the list.</p>
+      <ul id="list" class="list" aria-label="Tasks"></ul>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
